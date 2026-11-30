@@ -19,7 +19,7 @@ Jadwal yang ditampilkan menggunakan penempatan bulanan berdasarkan bulan pada ta
 Jika rentang tanggal jadwal melintasi lebih dari satu bulan, kolom kandang tetap mengikuti bulan pada tanggal awal filter. Untuk penggunaan normal per bulan, pilih filter bulan yang sesuai. Penempatan per tanggal dan pemindahan tengah bulan tidak termasuk tahap ini.
 
 ## Keamanan
-Migration mengaktifkan RLS. SELECT mengikuti profile role dan department scope yang ada, serta admin_users; insert/update/delete dibatasi admin aktif.
+Migration mengaktifkan RLS. SELECT mengikuti profile role dan department scope yang ada, serta admin_users; insert/update/delete dibatasi admin aktif. Fungsi trigger `updated_at` menggunakan `search_path` eksplisit dan hak EXECUTE dicabut dari PUBLIC, anon, serta authenticated.
 
 ## Jangan diterapkan ke production
 Migration hanya berada di feature branch. Supabase production tidak diubah. Migration reconciliation yang sedang berlangsung harus selesai dan migration ini direview sebelum penerapan.
