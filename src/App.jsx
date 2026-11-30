@@ -1936,10 +1936,13 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
 
       if (cancelled) return
 
-      if (employeeError || scheduleError || monthlyPositionError) {
-        setError(employeeError?.message || scheduleError?.message || monthlyPositionError?.message || 'Gagal memuat data jadwal.')
+      if (employeeError || scheduleError) {
+        setError(employeeError?.message || scheduleError?.message || 'Gagal memuat data jadwal.')
         setLoading(false)
         return
+      }
+      if (monthlyPositionError) {
+        setError('Data penempatan bulanan belum tersedia. Kandang JOB KANDANG akan ditampilkan kosong sampai migration diterapkan.')
       }
 
       const employees = (employeeData || []).filter(

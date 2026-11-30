@@ -30,9 +30,10 @@ export default function MonthlyPositions() {
         supabase.from('employee_monthly_positions').select('employee_id,nomor_kandang').eq('tahun', year).eq('bulan', month),
       ])
       if (cancelled) return
-      if (employeeError || positionError) { setError(employeeError?.message || positionError?.message || 'Gagal memuat penempatan bulanan.'); setLoading(false); return }
+      if (employeeError) { setError(employeeError.message || 'Gagal memuat master karyawan.'); setLoading(false); return }
       const eligible = (employeeData || []).filter((employee) => (employee.jobs?.nama_job || '').trim().toLocaleUpperCase() === 'KANDANG')
       const map = Object.fromEntries((positionData || []).map((row) => [String(row.employee_id), row.nomor_kandang || '']))
+      if (positionError) setError('Tabel penempatan bulanan belum tersedia. Migration harus diterapkan sebelum menyimpan data.')
       setEmployees(eligible); setPositions(map); setOriginal(map); setLoading(false)
     }
     load()
