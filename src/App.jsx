@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import VisitHistory from './VisitHistory'
+import MonthlyPositions from './MonthlyPositions'
 import jsPDF from 'jspdf'
 import * as XLSX from 'xlsx-js-style'
 
@@ -1909,7 +1910,10 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
       setLoading(true)
       setError('')
 
-      const [{ data: employeeData, error: employeeError }, { data: scheduleData, error: scheduleError }] = await Promise.all([
+      const schedulePeriod = new Date(startDate + 'T00:00:00')
+      const scheduleYear = schedulePeriod.getFullYear()
+      const scheduleMonth = schedulePeriod.getMonth() + 1
+      const [{ data: employeeData, error: employeeError }, { data: scheduleData, error: scheduleError }, { data: monthlyPositionData, error: monthlyPositionError }] = await Promise.all([
         supabase
           .from('employees')
           .select('id,nama,aktif,nomor_kandang,departments(nama_departemen),jobs(nama_job)')
@@ -1923,6 +1927,11 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
           .eq('nama_departemen', department)
           .order('nama_karyawan')
           .order('tanggal'),
+        supabase
+          .from('employee_monthly_positions')
+          .select('employee_id,nomor_kandang')
+          .eq('tahun', scheduleYear)
+          .eq('bulan', scheduleMonth),
       ])
 
       if (cancelled) return
@@ -1932,11 +1941,15 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
         setLoading(false)
         return
       }
+      if (monthlyPositionError) {
+        setError('Data penempatan bulanan belum tersedia. Kandang JOB KANDANG akan ditampilkan kosong sampai migration diterapkan.')
+      }
 
       const employees = (employeeData || []).filter(
         (item) => item.departments?.nama_departemen === department,
       )
 
+      const monthlyPositionMap = new Map((monthlyPositionData || []).map((item) => [String(item.employee_id), item.nomor_kandang || '']))
       const grouped = new Map()
 
       for (const employee of employees) {
@@ -1947,7 +1960,7 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
           job: masterJob,
           jobs: new Set(masterJob ? [masterJob] : []),
           name: employee.nama,
-          nomorKandang: employee.nomor_kandang || '',
+          nomorKandang: masterJob.trim().toLocaleUpperCase() === 'KANDANG' ? (monthlyPositionMap.get(String(employee.id)) || '') : (employee.nomor_kandang || ''),
           codes: {},
           details: {},
           assignmentDays: new Set(),
@@ -2099,6 +2112,7 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
         <nav className="nav">
           <button type="button" className={activeTab === 'schedule' ? 'nav-settings active' : 'nav-settings'} onClick={() => setActiveTab('schedule')}>⌂ &nbsp; Jadwal Karyawan</button>
           <button type="button" className={activeTab === 'employees' ? 'nav-settings active' : 'nav-settings'} onClick={() => setActiveTab('employees')}>♟ &nbsp; Karyawan</button>
+          {isAdmin && <button type="button" className={activeTab === 'monthly-positions' ? 'nav-settings monthly-positions-nav active' : 'nav-settings monthly-positions-nav'} onClick={() => setActiveTab('monthly-positions')}><span className="monthly-positions-nav-icon" aria-hidden="true">▦</span><span className="monthly-positions-nav-label">Penempatan Bulanan</span></button>}
           <button type="button" className={activeTab === 'schedule-info' ? 'nav-settings schedule-update-nav active' : 'nav-settings schedule-update-nav'} onClick={() => setActiveTab('schedule-info')}><span aria-hidden="true">◷</span><span className="schedule-update-nav-label">Riwayat Perubahan Jadwal</span></button>
           {isAdmin && <button type="button" className={activeTab === 'logs' ? 'nav-settings active' : 'nav-settings'} onClick={() => setActiveTab('logs')}>◷ &nbsp; Riwayat Aktivitas</button>}
           <div>▦ &nbsp; Departemen</div>
@@ -2112,14 +2126,14 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
       <header className="mobile-header">
         <div className="mobile-brand">
           <strong>Jadwal Karyawan</strong>
-          <span>{activeTab === 'employees' ? 'Master Karyawan' : activeTab === 'logs' ? 'Riwayat Aktivitas' : activeTab === 'schedule-info' ? 'Riwayat Perubahan Jadwal' : department}</span>
+          <span>{activeTab === 'employees' ? 'Master Karyawan' : activeTab === 'monthly-positions' ? 'Penempatan Bulanan' : activeTab === 'logs' ? 'Riwayat Aktivitas' : activeTab === 'schedule-info' ? 'Riwayat Perubahan Jadwal' : department}</span>
         </div>
         <button className="mobile-header-button" type="button" onClick={() => setSettingsOpen(true)} aria-label="Buka pengaturan">⚙</button>
       </header>
 
       <main className="main">
-        <h1>{activeTab === 'employees' ? 'Master Karyawan' : activeTab === 'logs' ? 'Riwayat Aktivitas' : activeTab === 'schedule-info' ? 'Riwayat Perubahan Jadwal' : 'Jadwal Karyawan'}</h1>
-        <p className="sub">{activeTab === 'employees' ? 'Kelola data master karyawan dan status kepegawaian.' : activeTab === 'logs' ? 'Log permintaan API Supabase yang gagal dalam 24 jam terakhir.' : activeTab === 'schedule-info' ? 'Riwayat penambahan, perubahan, dan penghapusan jadwal pada bulan yang dipilih.' : 'Frontend awal berdasarkan Prototype UI v2'}</p>
+        <h1>{activeTab === 'employees' ? 'Master Karyawan' : activeTab === 'monthly-positions' ? 'Penempatan Bulanan' : activeTab === 'logs' ? 'Riwayat Aktivitas' : activeTab === 'schedule-info' ? 'Riwayat Perubahan Jadwal' : 'Jadwal Karyawan'}</h1>
+        <p className="sub">{activeTab === 'employees' ? 'Kelola data master karyawan dan status kepegawaian.' : activeTab === 'monthly-positions' ? 'Atur posisi/kandang karyawan per bulan tanpa mengubah penempatan bulan lainnya.' : activeTab === 'logs' ? 'Log permintaan API Supabase yang gagal dalam 24 jam terakhir.' : activeTab === 'schedule-info' ? 'Riwayat penambahan, perubahan, dan penghapusan jadwal pada bulan yang dipilih.' : 'Frontend awal berdasarkan Prototype UI v2'}</p>
 
         {activeTab === 'logs' ? (
           !supabaseLogsVerified ? (
@@ -2339,7 +2353,7 @@ async function deleteAdminSchedule(employeeId, date, employeeName) {
               </div>
             )}
           </section>
-        ) : activeTab === 'employees' ? (          <section className="card employee-master-card">
+        ) : activeTab === 'monthly-positions' && isAdmin ? (<MonthlyPositions />) : activeTab === 'employees' ? (          <section className="card employee-master-card">
             <div className="title">
               <div>
                 <h2>Data Karyawan</h2>

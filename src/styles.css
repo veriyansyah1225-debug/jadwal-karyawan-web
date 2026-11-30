@@ -826,3 +826,50 @@
 .schedule-activity-card .schedule-audit-table{min-width:1100px}
 .schedule-activity-card .schedule-audit-table th,
 .schedule-activity-card .schedule-audit-table td{vertical-align:top}
+
+/* Monthly employee position management */
+.monthly-positions-card { gap: 16px; }
+.monthly-positions-title { align-items: center; gap: 12px; flex-wrap: wrap; }
+.monthly-positions-summary { font-size: 13px; color: var(--muted, #64748b); }
+.monthly-positions-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.monthly-positions-table-wrap { max-height: 65vh; overflow: auto; }
+.monthly-positions-table { width: 100%; min-width: 620px; }
+.monthly-positions-table td, .monthly-positions-table th { vertical-align: middle; }
+.monthly-positions-table select { min-width: 105px; }
+.monthly-position-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.monthly-position-status.pending { background: #fff7ed; color: #9a3412; }
+.monthly-position-status.saved { background: #ecfdf5; color: #166534; }
+.monthly-position-status.unset { background: #f1f5f9; color: #475569; }
+.monthly-position-success { border-radius: 10px; padding: 10px 12px; background: #ecfdf5; color: #166534; font-size: 13px; }
+.monthly-positions-note { color: var(--muted, #64748b); font-size: 12px; line-height: 1.5; }
+@media (max-width: 720px) { .monthly-positions-actions > button { width: 100%; } .monthly-positions-summary { width: 100%; } }
+
+/* Refined monthly employee position page */
+.monthly-positions-card{padding:20px;gap:14px}
+.monthly-positions-title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.monthly-positions-title h2{font-size:22px;line-height:1.25}
+.monthly-positions-summary{padding:7px 11px;border-radius:8px;background:#f1f5f9;color:#42536a;font-weight:700;white-space:nowrap}
+.monthly-positions-filters{grid-template-columns:150px minmax(220px,1fr) 210px;gap:12px;align-items:end}
+.monthly-positions-filters input,.monthly-positions-filters select{height:40px}
+.monthly-positions-actions{display:flex;gap:8px;align-items:center;justify-content:flex-start;padding:10px;background:#f7f9fc;border:1px solid #e5eaf1;border-radius:10px}
+.monthly-positions-actions button{height:38px;white-space:normal;line-height:1.2;padding:0 12px}
+.monthly-positions-actions .focus-toggle{margin-left:auto;min-width:150px}
+.monthly-positions-table-wrap{max-height:calc(100vh - 340px);min-height:260px;border-radius:10px}
+.monthly-positions-table{min-width:0;width:100%;table-layout:fixed}
+.monthly-positions-table th,.monthly-positions-table td{height:44px;padding:5px 9px;font-size:13px}
+.monthly-positions-table th:nth-child(1),.monthly-positions-table td:nth-child(1){width:10%}
+.monthly-positions-table th:nth-child(2),.monthly-positions-table td:nth-child(2){width:25%;text-align:left}
+.monthly-positions-table th:nth-child(3),.monthly-positions-table td:nth-child(3){width:18%}
+.monthly-positions-table th:nth-child(4),.monthly-positions-table td:nth-child(4){width:29%}
+.monthly-positions-table th:nth-child(5),.monthly-positions-table td:nth-child(5){width:18%}
+.monthly-positions-table td:nth-child(4) select{height:36px;width:100%;min-width:0;border-radius:7px}
+.monthly-positions-table td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.monthly-positions-table th{position:sticky;top:0;z-index:3}
+.monthly-positions-note{padding:9px 12px;background:#f8fafc;border-left:3px solid #cbd5e1;border-radius:5px}
+@media(max-width:900px){.monthly-positions-filters{grid-template-columns:1fr 1fr}.monthly-positions-filters>div:first-child{grid-column:1}.monthly-positions-filters>div:nth-child(2){grid-column:2}.monthly-positions-filters>div:nth-child(3){grid-column:1/-1}.monthly-positions-table-wrap{max-height:65vh}}
+@media(max-width:600px){.monthly-positions-card{padding:14px}.monthly-positions-title{align-items:flex-start}.monthly-positions-summary{white-space:normal}.monthly-positions-filters{grid-template-columns:1fr}.monthly-positions-filters>div{grid-column:1!important}.monthly-positions-actions{display:grid;grid-template-columns:1fr;padding:8px}.monthly-positions-actions button,.monthly-positions-actions .focus-toggle{width:100%;margin:0;min-width:0}.monthly-positions-table{min-width:580px}.monthly-positions-table-wrap{max-height:60vh}}
+
+/* Align monthly positions sidebar label without changing sidebar geometry */
+.nav-settings.monthly-positions-nav{display:flex;align-items:center;gap:10px;}
+.monthly-positions-nav-icon{flex:0 0 14px;width:14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+.monthly-positions-nav-label{display:block;min-width:0;line-height:1.25;text-align:left;white-space:normal;}
