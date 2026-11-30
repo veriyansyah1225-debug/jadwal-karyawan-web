@@ -868,3 +868,8 @@
 .monthly-positions-note{padding:9px 12px;background:#f8fafc;border-left:3px solid #cbd5e1;border-radius:5px}
 @media(max-width:900px){.monthly-positions-filters{grid-template-columns:1fr 1fr}.monthly-positions-filters>div:first-child{grid-column:1}.monthly-positions-filters>div:nth-child(2){grid-column:2}.monthly-positions-filters>div:nth-child(3){grid-column:1/-1}.monthly-positions-table-wrap{max-height:65vh}}
 @media(max-width:600px){.monthly-positions-card{padding:14px}.monthly-positions-title{align-items:flex-start}.monthly-positions-summary{white-space:normal}.monthly-positions-filters{grid-template-columns:1fr}.monthly-positions-filters>div{grid-column:1!important}.monthly-positions-actions{display:grid;grid-template-columns:1fr;padding:8px}.monthly-positions-actions button,.monthly-positions-actions .focus-toggle{width:100%;margin:0;min-width:0}.monthly-positions-table{min-width:580px}.monthly-positions-table-wrap{max-height:60vh}}
+
+/* Align monthly positions sidebar label without changing sidebar geometry */
+.nav-settings.monthly-positions-nav{display:flex;align-items:center;gap:10px;}
+.monthly-positions-nav-icon{flex:0 0 14px;width:14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+.monthly-positions-nav-label{display:block;min-width:0;line-height:1.25;text-align:left;white-space:normal;}
