@@ -15,12 +15,13 @@ CREATE INDEX IF NOT EXISTS idx_employee_monthly_positions_period ON public.emplo
 CREATE INDEX IF NOT EXISTS idx_employee_monthly_positions_employee ON public.employee_monthly_positions (employee_id);
 
 CREATE OR REPLACE FUNCTION public.set_employee_monthly_positions_updated_at()
-RETURNS trigger LANGUAGE plpgsql AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $
 BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$$;
+$;
+REVOKE EXECUTE ON FUNCTION public.set_employee_monthly_positions_updated_at() FROM PUBLIC, anon, authenticated;
 DROP TRIGGER IF EXISTS trg_employee_monthly_positions_updated_at ON public.employee_monthly_positions;
 CREATE TRIGGER trg_employee_monthly_positions_updated_at BEFORE UPDATE ON public.employee_monthly_positions
 FOR EACH ROW EXECUTE FUNCTION public.set_employee_monthly_positions_updated_at();
